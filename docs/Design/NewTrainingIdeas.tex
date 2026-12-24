@@ -1,0 +1,486 @@
+% Standalone proposal. Compile with pdfLaTeX. All diagrams are drawn here.
+\documentclass[11pt,letterpaper]{article}
+\usepackage[letterpaper,left=.85in,right=.85in,top=.92in,bottom=.87in,
+            headheight=24pt,headsep=14pt,footskip=32pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{XCharter}
+\usepackage[scale=.97]{sourcesans}
+\usepackage[scaled=.96]{inconsolata}
+\usepackage{amsmath,ragged2e,enumitem,tabularx,booktabs,fancyhdr}
+\usepackage[expansion=false]{microtype}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,calc}
+\usepackage{hyperref}
+
+\definecolor{Ink}{HTML}{172E44}
+\definecolor{Body}{HTML}{21384A}
+\definecolor{Teal}{HTML}{006B67}
+\definecolor{Sea}{HTML}{E7F4F1}
+\definecolor{Slate}{HTML}{486178}
+\definecolor{Mist}{HTML}{F1F5F8}
+\definecolor{Rule}{HTML}{BED1D8}
+\definecolor{Rust}{HTML}{AA421F}
+\hypersetup{pdftitle={FPVR | An offline flight coach and a player level editor},
+  pdfsubject={Design proposal for FPV drone training},
+  colorlinks,linkcolor=Teal,urlcolor=Teal,bookmarksnumbered=false}
+\urlstyle{same}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\linespread{1.035}
+\setlength{\emergencystretch}{1.4em}
+\setlength{\RaggedRightRightskip}{0pt plus 3em}
+\hyphenpenalty=9000
+\setlist[enumerate]{leftmargin=1.7em,label=\textcolor{Teal}{\sffamily\bfseries\arabic*.},
+  itemsep=4pt,parsep=0pt,topsep=4pt}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\sffamily\bfseries\color{Teal}FPVR\quad\color{Ink}Flight training}
+\fancyhead[R]{\sffamily\small\color{Slate}Team 9\quad / \quad Design proposal}
+\fancyfoot[L]{\sffamily\small\color{Slate}Software Mandems\quad / \quad December 2026}
+\fancyfoot[R]{\sffamily\bfseries\color{Teal}\thepage}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{Rule}\leaders\hrule height .65pt\hfill}}
+\renewcommand{\footrulewidth}{0pt}
+\raggedbottom
+\newcommand{\topic}[3]{%
+  \pdfbookmark[1]{#3}{#1}%
+  {\sffamily\bfseries\small\color{Teal}\MakeUppercase{#2}\par}\vspace{1pt}%
+  {\sffamily\bfseries\color{Ink}\fontsize{24}{26}\selectfont #3\par}\vspace{3pt}}
+\newcommand{\subhead}[1]{\par\addvspace{10pt}%
+  {\sffamily\bfseries\color{Ink}\fontsize{15}{17}\selectfont #1\par}\nobreak}
+\newcommand{\key}[1]{{\sffamily\bfseries\color{Teal}#1}}
+\newcommand{\thead}[1]{\textcolor{Ink}{\sffamily\bfseries #1}}
+\newcolumntype{L}[1]{>{\RaggedRight\arraybackslash}p{#1}}
+\newcolumntype{Y}{>{\RaggedRight\arraybackslash}X}
+\newcommand{\eyebrow}[1]{{\sffamily\bfseries\small\color{Teal}\MakeUppercase{#1}}}
+\newcommand{\note}[1]{\par{\sffamily\small\color{Slate}#1\par}}
+\newcommand{\panel}[2][Sea]{\par\addvspace{6pt}\begingroup
+  \setlength{\fboxsep}{11pt}\noindent\colorbox{#1}{%
+  \begin{minipage}{\dimexpr\linewidth-2\fboxsep\relax}
+  \setlength{\parskip}{4pt}\RaggedRight #2\end{minipage}}\par\endgroup}
+\newcommand{\stat}[2]{\begin{minipage}{.235\linewidth}
+  {\sffamily\small\color{Slate}#1\par}
+  {\sffamily\bfseries\color{Ink}\fontsize{17}{19}\selectfont #2\par}
+  \end{minipage}}
+\newcommand{\goto}[2]{\hyperlink{page.#1}{\textbf{#2}\enspace #1}}
+\newcommand{\repo}[2]{\href{https://github.com/SoftwareMandems/FPVR/blob/179cd006598e22c2547f0a39c0b46e7a123c2462/#1}{#2}}
+\newcommand{\game}[3]{\href{https://github.com/SoftwareMandems/FPVR-Game/blob/#1/Assets/FPVR/#2}{#3}}
+
+\begin{document}
+\color{Body}\RaggedRight
+\pdfbookmark[0]{FPVR training proposal}{overview}
+\eyebrow{Proposal for discussion}
+\par\vspace{2pt}
+{\sffamily\bfseries\color{Ink}\fontsize{31}{32}\selectfont
+An offline flight coach and\\a player level editor\par}
+\vspace{4pt}
+{\large A pilot can finish with a Gold rating and still struggle with one turn.
+We want FPVR to show what happened there and give the pilot a way to
+build a course around that skill.\par}
+
+\subhead{A flight through Hangar Bend}
+Imagine a pilot who clears the first checkpoint, clips the right post at the
+second and respawns. On the next pass the drone just clears the same post.
+The pilot reaches the finish and sees this review.
+
+\panel[Mist]{%
+  \eyebrow{Hangar Bend\quad / \quad Completed}\hfill
+  {\sffamily\small\color{Slate}Illustrative review}\par
+  \vspace{3pt}
+  \stat{Active time}{42.7 s}\hfill\stat{Checkpoints}{2 of 2}\hfill%
+  \stat{Crashes}{1}\hfill\stat{Score}{858\enspace Gold}\par
+  \vspace{6pt}{\color{Rule}\hrule}\vspace{6pt}
+  \key{Flight coach\enspace $\cdot$\enspace Advisory}\par
+  You hit the right post at Gate 2. On the retry, you cleared it by just
+  10 cm. Try lining up a little farther left as you come out of the turn.\par
+  \vspace{3pt}
+  {\sffamily\bfseries\color{Ink}Retry course\qquad Practise turn\qquad Choose course\qquad Main menu}}
+
+\subhead{What the player can do next}
+\key{See what cost points.} The timing and crash rules explain the score.
+The coach uses the flight record to select one useful drill. Our team would
+write the training code, train the model on our own examples and run it
+entirely on the player's device. The standard review remains available offline.
+
+\key{Rebuild the difficult turn.} Choosing \emph{Practise turn} opens an editable
+copy with Gate 2 selected. The pilot widens the opening, moves a wall one
+block and test-flies the same approach. Once comfortable, they return to
+the original layout for a comparable retry. Players can also start from a
+blank grid and design their own courses.
+
+\subhead{What counts as a good flight?}
+The pilot must cross every checkpoint in order and then reach the finish.
+A clean run also requires zero crashes. Beyond that, the pilot can choose
+a practice goal such as more clearance on the turn. Several paths can meet
+that goal. The coach should recognize a successful run.
+
+\key{A second attempt.} Suppose the pilot returns to the original course
+and finishes in 44.1 seconds with no crashes. The new score is 956. Even
+though the flight took 1.4 seconds longer, avoiding the crash lifted the
+score by 98 points. That gives the pilot a reason to practise control
+before trying to fly faster.
+
+\vfill
+{\sffamily\small\goto{2}{Flight evidence}\hfill\goto{3}{Model}\hfill
+\goto{4}{Editor}\hfill\goto{5}{Saving}\hfill\goto{6}{Integration}\hfill\goto{7}{Tests}\par}
+
+\newpage
+\topic{evidence}{Flight coach\quad / \quad Evidence}{Where did the flight go wrong?}
+The score reports the cost of a crash. To explain where it happened, the
+coach needs the sequence of events leading up to the finish. In this
+example, only the first pass at Gate 2 ended in a crash.
+
+\subhead{Keep failed passes in the flight record}
+\begin{tabularx}{\linewidth}{@{}L{.19\linewidth}L{.16\linewidth}Y@{}}
+\toprule
+\thead{Active time} & \thead{Event} & \thead{What FPVR records}\\
+\midrule
+0.0--10.0 s & Gate 1 & The first crossing advances progress to one of two.\\\addlinespace
+10.0--18.2 s & Crash & A collision with Gate 2's right post ends this pass. The crash counter increases once.\\\addlinespace
+18.2--33.7 s & Gate 2 & After respawn at Gate 1, the next pass takes 15.5 s. The drone crosses to the right of centre.\\\addlinespace
+33.7--42.7 s & Finish & Both checkpoints count. The final leg takes 9.0 s.\\
+\bottomrule
+\end{tabularx}
+
+The clock excludes the recovery menu and retains the 8.2 seconds flown
+before the crash. With active time $T$ in seconds and $C$ registered crashes,
+the FPVR score is $\max(0,1000-\lfloor T\rfloor-100C)$. Here the time costs
+42 points and the crash costs 100, leaving \textbf{858 points}.
+
+\subhead{Measure the successful crossing}
+\begin{minipage}[c]{.41\linewidth}
+\centering
+\begin{tikzpicture}[x=1.52cm,y=1.52cm,font=\sffamily\small]
+  \fill[Mist] (-1.30,-1.03) rectangle (1.30,1.03);
+  \draw[Ink,line width=4pt] (-1.35,-1.08) rectangle (1.35,1.08);
+  \draw[Teal,dashed,thick] (0,-1.03)--(0,1.03);
+  \draw[Rule] (-1.29,0)--(1.29,0);
+  \filldraw[fill=Sea,draw=Teal,line width=1pt] (.90,0) circle[radius=.30];
+  \fill[Teal] (.9,0) circle[radius=.04];
+  \draw[Slate,thin] (.9,.07)--(.9,.64);
+  \draw[Slate,{Stealth[length=4pt]}-{Stealth[length=4pt]}]
+    (0,.54)--(.90,.54) node[midway,above,text=Ink]{0.90 m};
+  \draw[Rust,line width=2pt] (1.20,0)--(1.30,0);
+  \draw[Rust,thick] (1.25,-.06)--(1.06,-.59)--(.81,-.59)
+    node[left,inner sep=2pt]{10 cm};
+  \node[Slate,anchor=east] at (-.04,.54){Centre};
+  \node[Ink,below] at (0,-1.19){Gate 2 from the approach};
+\end{tikzpicture}
+\end{minipage}\hfill
+\begin{minipage}[c]{.55\linewidth}
+\RaggedRight\setlength{\parskip}{5pt}
+At the instant the drone crosses the gate plane, measure its position
+relative to the opening. Use the gate's own right and up axes, even when
+the builder rotates it.
+
+For this example the opening has half-width $w=1.30$ m. The flight check
+uses radius $r=0.30$ m and the centre crosses $x=+0.90$ m to the right.
+The right gap is
+\[
+  w-r-x = 1.30-0.30-0.90 = 0.10\ \mathrm{m}.
+\]
+\end{minipage}
+
+\panel{%
+\key{Keep the two claims separate.}
+A tagged collision identifies the post on the first pass. The measured gap
+describes the retry. If only the crash count survives, say \textquotedblleft
+One crash recorded.\textquotedblright{} Leave out the post, the gap
+and any guess about what the pilot did with the controls.}
+
+\subhead{If the pilot never finishes}
+Suppose the pilot crosses Gate 2 first, flies to the finish and stops.
+The next required checkpoint is still Gate 1. If the player chooses to end
+practice, show \emph{0 of 2 checkpoints. Gate 1 was still required when
+you reached Gate 2. Follow the first arrow from the start.} Only show
+events actually observed. Leave the score and rating blank. Free flight
+has no required route and stays ungraded.
+\newpage
+\topic{model}{Flight coach\quad / \quad Learning}{How we would train our own model}
+We propose a small decision tree that learns which drill a coach would
+recommend for a particular approach. FPVR already has rules for counting
+crashes and awarding points. The learning task is deciding which of several
+plausible corrections would help most.
+
+\subhead{Build a training set from team flights}
+\begin{enumerate}
+\item \textbf{Fly controlled variations.} Team pilots fly straight gates, turns
+and climbs with wide and narrow openings. Record clean passages, late
+corrections, repeated impacts and deliberate off-centre lines. Include
+both controller setups and routes with more than one good path.
+\item \textbf{Describe one checkpoint at a time.} Group passes at the same
+target in an attempt. Record failed passes, contact side, section time,
+out-of-order crossings, entry speed, heading error relative to the gate,
+and horizontal and vertical offsets. Divide each offset by the usable
+half-width or half-height to compare different gates. Mark missing values.
+\item \textbf{Label the most useful drill.} Two team members independently
+review the flight and choose lateral alignment, height control, approach
+speed, route order or no useful correction. Resolve disagreements together.
+Set ambiguous examples aside to test when the model should stay silent.
+\end{enumerate}
+
+\subhead{Learn the splits in our own C\# code}
+For each feature, try thresholds between observed values. At each split,
+prefer the two groups whose reviewers' labels agree most often. For a group
+with fraction $p_j$ of examples in class $j$, its impurity is
+$G=1-\sum_j p_j^2$. Minimize the average impurity of the two groups,
+weighted by their sizes. Stop when no split improves it.
+
+Start with a maximum depth of four and at least ten training examples per
+leaf. Select those limits on validation flights. Store the feature, threshold,
+child indices and label counts for each node. Bundle the tree and feature
+version with FPVR. Our team writes the trainer, evaluator and feedback text
+using ordinary C\# and arithmetic. No API calls, third-party AI libraries,
+pretrained weights, external datasets or hosted training are involved.
+
+\panel{\eyebrow{Worked prediction\quad / \quad Illustrative values}\par
+For Gate 2 the normalized horizontal offset is $0.90/(1.30-0.30)=0.90$.
+Suppose the learned tree routes a right-post hit followed by a large offset
+to a leaf where 16 of 20 examples favour lateral alignment. At a trial
+cutoff of 75\%, the 80\% vote supports that drill. The measured side selects
+the wording \emph{farther left}. The vote measures agreement among the
+labelled examples in this leaf.}
+
+\subhead{When to leave out a recommendation}
+If a required feature is missing, the input is outside the training range
+or the vote is weak, show only a verified observation. The same applies when
+the tree selects \emph{no useful correction}. For instance, a pilot may
+deliberately exit wide to set up the next turn. A small gap alone cannot
+establish a mistake. The player's device never retrains the tree.
+\newpage
+\topic{editor}{Level editor\quad / \quad Building}{Build a course one block at a time}
+From \emph{My Courses}, choose \emph{New}, \emph{Edit} or \emph{Duplicate}.
+Start with a tabletop view of the flying area. The familiar part of
+Minecraft's building mechanic is pointing at a face to add a neighbouring
+block, or removing the block under the cursor. FPVR would use its own
+visuals and add tools for flight paths, gate direction and clearance.
+
+\subhead{Recreate Hangar Bend}
+\begin{minipage}[c]{.53\linewidth}
+\centering
+\begin{tikzpicture}[x=.49cm,y=.49cm,font=\sffamily\small,
+  pathline/.style={line width=1.65pt,Teal,-{Stealth[length=6pt]}}]
+  \fill[Mist] (0,0) rectangle (16,12);
+  \fill[Ink] (5,1) rectangle (6,7);
+  \draw[Rule,line width=.32pt] (0,0) grid[xstep=.49cm,ystep=.49cm] (16,12);
+  \draw[Slate,thin] (0,0) rectangle (16,12);
+  \draw[pathline] (2.5,1.5)--(2.5,4.85);
+  \draw[pathline,rounded corners=10pt] (2.5,5.5)--(2.5,9.5)--(8.8,9.5);
+  \draw[pathline] (9.5,9.5)--(13.8,9.5);
+  \draw[Ink,line width=2pt] (1.2,5.5)--(3.8,5.5) (9.5,8.2)--(9.5,10.8);
+  \draw[Ink,very thick] (1.2,5.2)--(1.2,5.8) (3.8,5.2)--(3.8,5.8)
+    (9.2,8.2)--(9.8,8.2) (9.2,10.8)--(9.8,10.8);
+  \foreach \a/\b/\lab in {2.5/1.5/S,2.5/5.5/1,9.5/9.5/2,14.5/9.5/F}
+    \node[fill=Teal,text=white,circle,minimum size=14pt,inner sep=1pt,
+      font=\sffamily\bfseries\small] at (\a,\b) {\lab};
+  \node[anchor=west,Ink] at (6.15,4){Wall};
+  \draw[Rust,thick,-{Stealth[length=5pt]}] (11.8,6.3)--(10,7.95);
+  \node[Rust] at (12.2,5.8){Right post};
+  \node[Slate,anchor=west] at (.2,11){$+z$ $\uparrow$};
+  \node[Slate,anchor=east] at (15.8,1){$+x$ $\rightarrow$};
+\end{tikzpicture}
+\note{Top view. Each square is one metre across.}
+\end{minipage}\hfill
+\begin{minipage}[c]{.43\linewidth}
+\RaggedRight\setlength{\parskip}{5pt}
+\key{S\enspace Launch} at $(2,2,1)$ facing $+z$.
+Fly forward through \key{Gate 1} at $(2,2,5)$.
+
+Stack blocks at $x=5$ from $z=1$ to $6$, five blocks high. Turn right
+past the end of the wall.
+
+Rotate \key{Gate 2} a quarter turn to face $+x$ at $(9,2,9)$. Place the
+\key{finish} at $(14,2,9)$ facing the same way.
+
+Coordinates are cell indices $(x,y,z)$ starting at zero. Height is $y$.
+The arrows show one possible route.
+\end{minipage}
+
+\subhead{Controls that work in the headset}
+\key{Point and place.} Aim a controller ray or gamepad reticle at a block
+face. A translucent preview snaps to the adjacent cell. For empty air,
+move a horizontal work plane up or down to place floating gates. Confirm
+with the trigger or the gamepad's select button. A crossed outline and a
+short reason identify blocked placements.
+
+\key{Shape the route.} Choose blocks, a start pad, gates, a finish or
+direction markers from a palette. Drag across a row for a wall. Rotate
+gates in $90^\circ$ steps, select an opening size and reorder the numbered
+route independently of placement order. Arrows mark the entry side.
+
+\key{Revise and fly.} Erase a targeted object, move it or undo and redo a
+whole drag in one step. Pan, scale and rotate the tabletop while keeping
+the viewpoint steady. Test Flight hides the tools and hands the controls
+to the drone. Return to Edit restores the view, selection and undo history.
+
+\panel{\key{Turn this into a height drill.} Raise Gate 2 by two cells,
+leaving the finish at its original height. The pilot now needs to climb
+while turning and descend on the final stretch. Rotate the tabletop
+to check the side view, then fly the route to judge the change in difficulty.}
+\newpage
+\topic{saving}{Level editor\quad / \quad Course files}{From a draft to a playable level}
+A player should be able to save halfway through building a tunnel.
+Keep incomplete work in \emph{Drafts}. Let the player test a structurally
+valid layout, then offer \emph{Save as Playable} after they finish a test
+flight through that exact revision.
+
+\subhead{What the device saves}
+\begin{tabularx}{\linewidth}{@{}L{.22\linewidth}Y@{}}
+\toprule
+\thead{Record} & \thead{Contents and purpose}\\
+\midrule
+Course & Format version, local course ID, revision, name, environment, grid
+dimensions and cell size. A copy gets a new ID.\\\addlinespace
+Construction & Occupied integer cells and block types. Store only filled
+cells. A wall can be a run of identical cells along an axis.\\\addlinespace
+Flight objects & Unique IDs, object type, cell position, yaw and opening
+size. Store an ordered list of checkpoint IDs plus a separate start and
+finish. Moving a gate preserves its ID.\\\addlinespace
+Progress & Keep test status and practice results separate from geometry.
+Index them by course ID and revision so a moved gate starts a fresh
+comparison.\\
+\bottomrule
+\end{tabularx}
+
+\key{Example record.} In a local JSON file, store Gate 2 as object
+\texttt{g2} at cell \texttt{[9,2,9]} with yaw $90^\circ$ from $+z$ toward $+x$
+and opening width 2.60 m. The route lists \verb|["g1", "g2"]| in order.
+Rotating the object changes its yaw while the route still refers to \texttt{g2}.
+
+\subhead{Three checks before offering a course}
+\begin{enumerate}
+\item \textbf{Check the definition.} Require one start, at least two distinct
+ordered checkpoints and one finish. Reject duplicate IDs, missing route
+entries, unsupported pieces, overlaps and out-of-bounds objects. Selecting
+an error should focus the offending piece in the editor.
+\item \textbf{Check the space.} Expand solids by the drone clearance radius.
+Check the launch pose, each opening, its entry and exit, and a safe
+respawn facing along the route. Search connected free cells between
+successive targets, including height changes. Check the swept space between
+cells. Flag uncertain paths for a test flight, since a coarse grid can miss
+a narrow passage.
+\item \textbf{Fly the exact course.} Use the normal drone and collision rules.
+A clear geometric path can still require an impossible turn at speed.
+Completing the test unlocks this revision for local practice. Any layout
+change invalidates that test and leaves the last playable version intact.
+\end{enumerate}
+
+\panel{\key{Example repair.} A player stacks a pillar across Gate 2.
+Highlight the pillar and display \emph{Gate 2 is blocked. Remove the
+highlighted blocks or move the gate.} Keep Save Draft available. After the
+repair, test the turn again before replacing the playable version.}
+
+\note{Write a temporary local data file, validate it, then replace the saved copy.
+On load, check the format, dimensions and object counts before allocating a
+scene. Preserve the last good save on corruption or an unsupported version.}
+
+\newpage
+\topic{integration}{Design changes\quad / \quad FPVR}{How the features fit into FPVR}
+The course definition ties the editor and the coach together. If a player
+rotates Gate 2, the flight check, respawn, direction arrow and feedback
+must all agree on which way the drone should approach it.
+
+\subhead{Start from the existing design}
+\key{Course loading (M5).} The current specification loads bundled courses
+at initialization. Add a separate local catalogue for player creations.
+Convert a validated revision into a fixed layout for the whole attempt.
+Keep the original courses available and isolate custom practice from
+official rankings. The first version needs no sharing service or account.
+
+\key{Flight and recovery (M6--M8).} Use the existing passage and crash
+decisions. Capture the section time before it resets. Record the intended
+target, any out-of-order passage, contact identifier and crossing position
+in the same simulation step. A crash takes precedence over a simultaneous
+passage. Clear the previous position on respawn to avoid counting a jump
+across the gate as flight.
+
+\key{Review and coaching (M13--M14).} M13 currently describes a remote
+feedback service that receives time, checkpoint counts, crashes and score.
+Replace it with a bundled tree and pass a read-only summary of the current
+attempt's approaches. M14 still calculates the score. Show the standard
+review immediately and add the labelled advice automatically, within
+the existing 500-character limit. Discard late advice after leaving the review.
+
+\key{Limits on the device.} Set a course budget by profiling dense layouts
+on the headset. Merge adjacent blocks into static meshes and simple colliders
+for flight. In the editor, rebuild only the changed region. Show remaining
+capacity before a large placement, with the option to undo the whole edit.
+
+\subhead{How a pilot's data moves}
+\begin{enumerate}
+\item Track only the current attempt in memory. Keep counts and a short
+window of motion samples for the active gate. A respawn retains completed
+gates, failed passes, total time and crashes. Restart clears the attempt.
+\item Consider supported recommendations at each target. Prioritize repeat
+crashes, then a single crash, then tight clearances. Break ties by route
+order. Fill a team-written sentence with measured values for that target.
+\item Release the temporary evidence when the review closes. Keep names,
+headset tracking and account information out of the coach. Only dedicated
+team recording sessions supply training data. Ordinary play never uploads
+samples or changes the model.
+\end{enumerate}
+
+\panel[Mist]{\eyebrow{Implementation references}\par
+The parent repository at \texttt{179cd00} pins game revision
+\texttt{216451b}. Its \game{216451b718a2e77b5c975cce3cefc0b741198e2c}{Scripts/TrainingGate.cs}{TrainingGate}
+already checks forward crossings in gate coordinates.
+The later game revision \texttt{14ea63f} separates timing and recovery in
+\game{14ea63fd2cce6a20480fcb9d2ccedb36a461b82d}{Tutorials/Runtime/TutorialAttempt.cs}{TutorialAttempt}
+and defines layouts in
+\game{14ea63fd2cce6a20480fcb9d2ccedb36a461b82d}{Tutorials/Runtime/ObstacleCourseCatalog.cs}{ObstacleCourseCatalog}.
+These are starting points for future work.}
+\newpage
+\topic{tests}{Prototype\quad / \quad Evaluation}{What would make this worth building?}
+Start with Hangar Bend and a second layout with a climb. Build the event
+record and a factual review first. Collect a wider range of team flights
+before training the tree. Then let a player rebuild the turn from an empty
+grid and run the full exercise without a network connection.
+
+\subhead{Does the advice help?}
+\key{Test on unfamiliar flights.} Reserve different pilots and layout
+families for training, tuning and the final test. Keep retries and small
+edits of a course in the same group. Freeze the tree and confidence cutoff
+before the final test. For the same checkpoints, compare the tree with a
+simple rule. Suggest lateral alignment for a side hit, height control for
+a vertical hit and route order for a skipped gate. Otherwise offer no drill.
+
+\key{Measure accuracy and coverage.} Count how often the suggested
+drill matches the reviewers, how often the model gives advice and how
+often it suggests changes where reviewers saw no need. Report counts by drill and controller.
+Require every factual claim to match the event log. Keep the factual
+review alone if the tree cannot beat the rule at comparable coverage.
+
+\key{Check improvement.} Give pilots two matched turns. Alternate which
+turn receives coaching and which gets the standard review. Compare the
+change in crashes and minimum clearance on the next try, keeping the
+layout fixed. Count failed retries separately so a crash cannot look
+like an improvement in clearance.
+
+\subhead{Checks for the first playable prototype}
+\begin{tabularx}{\linewidth}{@{}L{.26\linewidth}Y@{}}
+\toprule
+\thead{Exercise} & \thead{Expected result}\\
+\midrule
+Replay Hangar Bend & The recorded events give 42.7 s, two checkpoints,
+one crash and 858 Gold. Mirroring the turn reverses the directional advice
+when the evidence also reverses.\\\addlinespace
+Disable the model & With the network off, try valid, missing and corrupt
+trees. The review, score and retry actions stay identical. Only the
+advisory text may differ.\\\addlinespace
+Build, undo and reopen & Remove a gate, undo, save, reload and fly. Positions,
+gate order and orientations survive. A backward crossing and an early
+finish earn no progress.\\\addlinespace
+Edit after finishing & Widen Gate 2 on a copy. The original course,
+record and result remain unchanged. The new revision requires a test flight.\\\addlinespace
+Stress the headset & In each required environment, target an average of
+at least 72 frames per second over 120 seconds of standalone flight.
+Repeat 20 crash and respawn cycles with consistent progress. Run the same
+checks on a dense custom layout.\\
+\bottomrule
+\end{tabularx}
+
+\note{Project references\quad
+\repo{docs/SRS/SRS.tex}{SRS} (FR-CHK, FR-PER, FR-REV, FR-AI, SR-08),
+\repo{docs/Design/SoftDetailedDes/MIS.tex}{Module Interface Specification} (M5--M8, M13--M14)
+and \repo{docs/VnVPlan/VnVPlan.tex}{V\&V Plan} (T.FR.AI.01, T.FR.REV.03, T.NFR.SEC.04).}
+\note{All example flights and model votes are illustrative. The performance figures are targets for testing.}
+\end{document}
